@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Horizon VR — National Landscapes Tour</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="description" content="An immersive 360 virtual tour of four UK National Landscapes, built for park visitors and supporters." />
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Work+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+
+<script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ============ LOADING SCREEN ============ -->
+<div id="loading-screen">
+  <div class="loader-mark">HORIZON<span>VR</span></div>
+  <div class="loader-bar"><div class="loader-fill" id="loader-fill"></div></div>
+  <p class="loader-text" id="loader-text">Loading National Landscapes…</p>
+</div>
+
+<!-- ============ MENU SCREEN ============ -->
+<div id="menu-screen" class="screen">
+  <div class="menu-inner">
+    <header class="menu-header">
+      <p class="eyebrow">National Landscapes Partnership presents</p>
+      <h1 class="wordmark">HORIZON<span>VR</span></h1>
+      <p class="tagline">Step inside Britain's wildest views</p>
+    </header>
+
+    <p class="menu-intro">
+      Four protected landscapes, captured in 360°. Look around, walk between viewpoints,
+      and see up close why these places have been protected for generations —
+      whether you're planning a visit or deciding where your support could help most.
+    </p>
+
+    <div class="site-arc" id="site-arc"><!-- site cards injected by app.js --></div>
+
+    <footer class="menu-footer">
+      <p>Built as a concept application for the National Landscapes Partnership, using their own 360° photography.</p>
+      <a href="https://national-landscapes.org.uk" target="_blank" rel="noopener noreferrer" class="donate-link">
+        Learn how to support National Landscapes ↗
+      </a>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ VR SCENE ============ -->
+<a-scene id="vr-scene" loading-screen="enabled: false" vr-mode-ui="enabled: true">
+
+  <a-assets timeout="15000">
+    <img id="pano-isle-of-wight-1" src="assets/panoramas/isle-of-wight-1.jpg" crossorigin="anonymous">
+    <img id="pano-isle-of-wight-2" src="assets/panoramas/isle-of-wight-2.jpg" crossorigin="anonymous">
+    <img id="pano-northumberland-coast-1" src="assets/panoramas/northumberland-coast-1.jpg" crossorigin="anonymous">
+    <img id="pano-northumberland-coast-2" src="assets/panoramas/northumberland-coast-2.jpg" crossorigin="anonymous">
+    <img id="pano-suffolk-essex-coast-1" src="assets/panoramas/suffolk-essex-coast-1.jpg" crossorigin="anonymous">
+    <img id="pano-suffolk-essex-coast-2" src="assets/panoramas/suffolk-essex-coast-2.jpg" crossorigin="anonymous">
+    <img id="pano-wye-valley-1" src="assets/panoramas/wye-valley-1.jpg" crossorigin="anonymous">
+    <img id="pano-wye-valley-2" src="assets/panoramas/wye-valley-2.jpg" crossorigin="anonymous">
+  </a-assets>
+
+  <a-sky id="sky" radius="500" material="shader: flat; src: #pano-isle-of-wight-1"></a-sky>
+
+  <a-camera id="camera" position="0 1.6 0" look-controls="reverseMouseDrag: false" wasd-controls="enabled: false">
+    <a-cursor id="cursor"
+      raycaster="objects: .hotspot"
+      geometry="primitive: ring; radiusInner: 0.008; radiusOuter: 0.012"
+      material="color: #E9E6DD; shader: flat">
+    </a-cursor>
+  </a-camera>
+
+  <a-entity id="hotspot-swap" class="hotspot" visible="true"
+    geometry="primitive: ring; radiusInner: 0.32; radiusOuter: 0.46; segmentsTheta: 32"
+    material="color: #C9A24B; shader: flat; opacity: 0.92; side: double"
+    position="2.3 -1 -4"
+    look-at="#camera"
+    animation="property: scale; dir: alternate; dur: 1400; loop: true; to: 1.18 1.18 1.18; easing: easeInOutSine">
+    <a-text value="NEXT VIEW" align="center" position="0 -0.62 0" width="2.6" color="#E9E6DD"></a-text>
+  </a-entity>
+
+  <a-entity id="hotspot-menu" class="hotspot" visible="true"
+    geometry="primitive: ring; radiusInner: 0.32; radiusOuter: 0.46; segmentsTheta: 32"
+    material="color: #6E8378; shader: flat; opacity: 0.92; side: double"
+    position="-2.3 -1 -4"
+    look-at="#camera"
+    animation="property: scale; dir: alternate; dur: 1600; loop: true; to: 1.18 1.18 1.18; easing: easeInOutSine">
+    <a-text value="TOUR MAP" align="center" position="0 -0.62 0" width="2.6" color="#E9E6DD"></a-text>
+  </a-entity>
+
+</a-scene>
+
+<!-- ============ HUD (flat overlay, sits above the WebGL canvas) ============ -->
+<div id="hud">
+  <div class="hud-top">
+    <p class="hud-eyebrow" id="hud-region">Region</p>
+    <h2 class="hud-title" id="hud-title">Site name</h2>
+    <p class="hud-caption" id="hud-caption">Caption text.</p>
+  </div>
+
+  <div class="compass" aria-hidden="true">
+    <div class="compass-dial">
+      <span class="compass-n">N</span>
+      <div class="compass-needle" id="compass-needle"></div>
+    </div>
+  </div>
+
+  <div class="zoom-controls">
+    <button id="btn-zoom-in" class="zoom-btn" type="button" aria-label="Zoom in">+</button>
+    <span class="zoom-level" id="zoom-level">100%</span>
+    <button id="btn-zoom-out" class="zoom-btn" type="button" aria-label="Zoom out">&minus;</button>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="hud-controls">
+      <button id="btn-prev-site" class="hud-btn" type="button" aria-label="Previous site">‹ Prev site</button>
+      <button id="btn-menu" class="hud-btn hud-btn-primary" type="button" aria-label="Return to tour map">⤺ Tour map</button>
+      <button id="btn-next-site" class="hud-btn" type="button" aria-label="Next site">Next site ›</button>
+    </div>
+    <p class="hud-hint" id="hud-hint">Click and drag to look around · scroll or pinch to zoom · click the goggles icon for VR mode</p>
+  </div>
+</div>
+
+<div id="fade-overlay"></div>
+
+<script src="app.js"></script>
+</body>
+</html>
